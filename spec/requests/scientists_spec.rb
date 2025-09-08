@@ -1,42 +1,3 @@
-  describe "PENDING: PUT /scientists/:id" do
-    it "replaces a scientist (PENDING)" do
-      skip("Implement full replace for a scientist using PUT")
-      # put "/scientists/#{scientist.id}", params: { scientist: { name: "New Name", field: "New Field" } }
-      # expect(response).to have_http_status(:ok)
-    end
-  end
-
-  describe "PENDING: PATCH /scientists/:id" do
-    it "partially updates a scientist (PENDING)" do
-      skip("Implement partial update for a scientist using PATCH")
-      # patch "/scientists/#{scientist.id}", params: { scientist: { field: "Updated Field" } }
-      # expect(response).to have_http_status(:ok)
-    end
-  end
-
-  describe "PENDING: DELETE /scientists/:id" do
-    it "removes a scientist (PENDING)" do
-      skip("Implement delete for a scientist")
-      # delete "/scientists/#{scientist.id}"
-      # expect(response).to have_http_status(:no_content)
-    end
-  end
-
-  describe "PENDING: POST /scientists" do
-    it "creates a scientist (PENDING)" do
-      skip("Implement create for a scientist")
-      # post "/scientists", params: { scientist: { name: "Test", field: "Test Field" } }
-      # expect(response).to have_http_status(:created)
-    end
-  end
-
-  describe "PENDING: GET /scientists" do
-    it "lists all scientists (PENDING)" do
-      skip("Implement listing all scientists")
-      # get "/scientists"
-      # expect(response).to have_http_status(:ok)
-    end
-  end
 
 require 'rails_helper'
 
@@ -98,19 +59,62 @@ RSpec.describe "Scientists API", type: :request do
     end
   end
 
-  describe "PENDING: GET /scientists/:id/experiments" do
-    it "returns all experiments for a scientist (PENDING)" do
-      skip("Implement listing experiments for a scientist")
-      # get "/scientists/#{scientist.id}/experiments"
-      # expect(response).to have_http_status(:ok)
+  describe "GET /scientists/:id/experiments" do
+    let!(:experiment1) { scientist.experiments.create!(title: "Radioactivity Study") }
+    let!(:experiment2) { scientist.experiments.create!(title: "X-Ray Research") }
+    it "returns all experiments for a scientist" do
+      get "/scientists/#{scientist.id}/experiments"
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body).last["title"]).to eq("X-Ray Research")
     end
   end
 
-  describe "PENDING: POST /scientists/:id/experiments" do
-    it "creates an experiment for a scientist (PENDING)" do
-      skip("Implement creating experiment for a scientist")
-      # post "/scientists/#{scientist.id}/experiments", params: { experiment: { title: "Test Experiment" } }
-      # expect(response).to have_http_status(:created)
+  describe "POST /scientists/:id/experiments" do
+    it "creates an experiment for a scientist" do
+      post "/scientists/#{scientist.id}/experiments", params: { experiment: { title: "Test Experiment" } }
+      expect(response).to have_http_status(:created)
+      expect(JSON.parse(response.body)["title"]).to eq("Test Experiment")
+      expect(JSON.parse(response.body)["scientist_id"]).to eq(scientist.id)
+    end
+  end
+
+    describe "PUT /scientists/:id" do
+    it "replaces a scientist" do
+      put "/scientists/#{scientist.id}", params: { scientist: { name: "New Name", field: "New Field" } }
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["name"]).to eq("New Name")
+      expect(JSON.parse(response.body)["field"]).to eq("New Field")
+    end
+  end
+
+  describe "PATCH /scientists/:id" do
+    it "partially updates a scientist" do
+      patch "/scientists/#{scientist.id}", params: { scientist: { field: "Updated Field" } }
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["field"]).to eq("Updated Field")
+    end
+  end
+
+  describe "DELETE /scientists/:id" do
+    it "removes a scientist" do
+      expect { delete "/scientists/#{scientist.id}" }.to change { Scientist.count }.by(-1)
+      expect(response).to have_http_status(:no_content).or have_http_status(:success)
+    end
+  end
+
+  describe "POST /scientists" do
+    it "creates a scientist" do
+      expect { post "/scientists", params: { scientist: { name: "Test", field: "Test Field" } } }.to change(Scientist, :count).by(1)
+      expect(response).to have_http_status(:created)
+      expect(JSON.parse(response.body)["name"]).to eq("Test")
+    end
+  end
+
+  describe "GET /scientists" do
+    it "lists all scientists" do
+      get "/scientists"
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body).first["name"]).to eq("Ada Lovelace")
     end
   end
 end
